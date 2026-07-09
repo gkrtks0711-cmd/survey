@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <!-- 아이패드에서 화면이 확대/축소되는 것을 완벽히 방지 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A vs B 선택하기</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', sans-serif;
+            text-align: center;
+            background-color: #f4f4f9;
+            padding: 30px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            
+            /* 아이패드 텍스트 선택 및 길게 누르기 방지 */
+            user-select: none; 
+            -webkit-user-select: none; 
+            -webkit-touch-callout: none; 
+        }
+        h1 {
+            font-size: 40px;
+            color: #333;
+            margin-bottom: 40px;
+        }
+        .button-container {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 50px;
+            width: 100%;
+            max-width: 900px;
+        }
+        .main-btn {
+            font-size: 100px;
+            font-weight: bold;
+            flex: 1;
+            height: 400px;
+            border: none;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            transition: transform 0.1s, opacity 0.2s;
+            
+            /* 터치 반응 속도 극대화 및 기본 터치 효과 제거 */
+            touch-action: manipulation; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+        .main-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+        .main-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6; 
+        }
+        #btnA {
+            background-color: #ff6b6b;
+            color: white;
+        }
+        #btnB {
+            background-color: #4facfe;
+            color: white;
+        }
+        .result-container {
+            display: flex;
+            justify-content: center;
+            gap: 100px;
+            font-size: 40px;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 40px;
+        }
+        .result-box {
+            background-color: white;
+            padding: 20px 50px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        #btnReset {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #ccc;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: auto;
+            margin-bottom: 20px;
+            transition: background-color 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #btnReset:hover {
+            background-color: #bbb;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>원하는 항목을 선택해주세요!</h1>
+
+    <div class="button-container">
+        <button id="btnA" class="main-btn">A</button>
+        <button id="btnB" class="main-btn">B</button>
+    </div>
+
+    <div class="result-container">
+        <div class="result-box">
+            A 선택: <span id="countA">0</span>
+        </div>
+        <div class="result-box">
+            B 선택: <span id="countB">0</span>
+        </div>
+    </div>
+
+    <button id="btnReset">결과 초기화</button>
+
+    <script>
+        let countA = 0;
+        let countB = 0;
+
+        const btnA = document.getElementById('btnA');
+        const btnB = document.getElementById('btnB');
+        const btnReset = document.getElementById('btnReset');
+        const displayA = document.getElementById('countA');
+        const displayB = document.getElementById('countB');
+
+        // 버튼 클릭 후 0.5초 동안 비활성화
+        function preventDoubleTap() {
+            btnA.disabled = true;
+            btnB.disabled = true;
+            setTimeout(() => {
+                btnA.disabled = false;
+                btnB.disabled = false;
+            }, 500); 
+        }
+
+        // 터치 및 클릭 통합 처리 함수
+        function handleVoteA(e) {
+            if (e.type === 'touchstart') e.preventDefault(); // 터치 시 마우스 클릭 이벤트 중복 발생 방지
+            if (btnA.disabled) return;
+            countA++;
+            displayA.textContent = countA;
+            preventDoubleTap();
+        }
+
+        function handleVoteB(e) {
+            if (e.type === 'touchstart') e.preventDefault();
+            if (btnB.disabled) return;
+            countB++;
+            displayB.textContent = countB;
+            preventDoubleTap();
+        }
+
+        // 아이패드 터치(touchstart)와 노트북 마우스(click) 모두 대응
+        btnA.addEventListener('touchstart', handleVoteA, {passive: false});
+        btnA.addEventListener('click', handleVoteA);
+
+        btnB.addEventListener('touchstart', handleVoteB, {passive: false});
+        btnB.addEventListener('click', handleVoteB);
+
+        // 리셋 버튼 이벤트 (모바일/PC 공통)
+        btnReset.addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            resetData();
+        }, {passive: false});
+        btnReset.addEventListener('click', resetData);
+
+        function resetData() {
+            if(confirm('정말 결과를 0으로 초기화하시겠습니까?')) {
+                countA = 0;
+                countB = 0;
+                displayA.textContent = countA;
+                displayB.textContent = countB;
+            }
+        }
+    </script>
+
+</body>
+</html>
